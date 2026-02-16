@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Secure Node</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --bg: #030712;
+            --card-bg: rgba(255, 255, 255, 0.02);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: white;
+        }
+
+    
+        .mesh {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(at 0% 0%, #1e1b4b 0, transparent 50%), 
+                radial-gradient(at 100% 100%, #312e81 0, transparent 50%);
+            z-index: -1;
+        }
+
+        /* --- BIOMETRIC SCANNER (Replaces Panda) --- */
+        .scanner-container {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scanner-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px dashed var(--accent);
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: rotate 10s linear infinite;
+        }
+
+        .eye-iris {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 30px var(--accent-glow);
+            transition: all 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+            position: relative;
+        }
+
+        /* The "Privacy Mode" animation */
+        body.is-privacy-mode .eye-iris {
+            width: 60px;
+            height: 4px;
+            border-radius: 2px;
+            box-shadow: 0 0 15px #ff4757;
+            background: #ff4757;
+        }
+
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* --- GLASS CARD --- */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 3rem;
+            width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        h1 { font-size: 1.5rem; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
+        #status-msg { font-size: 0.85rem; color: rgba(255,255,255,0.4); margin: 0.5rem 0 2rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        .tab-switcher {
+            display: flex;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: rgba(255,255,255,0.4);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active { background: var(--accent); color: white; box-shadow: 0 4px 15px var(--accent-glow); }
+
+        /* --- INPUTS --- */
+        input {
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus { border-color: var(--accent); box-shadow: 0 0 15px var(--accent-glow); }
+
+        .btn-prime {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: white;
+            color: black;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1rem;
+        }
+
+        .btn-prime:hover { transform: scale(1.02); filter: brightness(1.1); box-shadow: 0 10px 20px rgba(255,255,255,0.1); }
+
+        .hidden { display: none; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .error-shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+    </style>
+</head>
+<body>
+
+    <div class="mesh"></div>
+
+    <div style="display: flex; flex-direction: column; align-items: center;">
+        <div class="scanner-container">
+            <div class="scanner-ring"></div>
+            <div class="eye-iris" id="biometric-iris"></div>
+        </div>
+
+        <div class="glass-card" id="main-card">
+            <h1>AWAKEN THRESHOLD</h1>
+            <div id="status-msg">Encrypted Session: Bask in progress </div>
+
+            <div class="tab-switcher">
+                <button id="t-login" class="tab-btn active" onclick="toggle('login')">login</button>
+                <button id="t-signup" class="tab-btn" onclick="toggle('signup')">Sign up</button>
+            </div>
+
+            <form id="login-form" onsubmit="handleRequest(event, 'login')">
+                <input type="text" id="l-user" placeholder="Username" required>
+                <input type="password" id="l-pass" class="pass-field" placeholder="Sigil Cypher" required>
+                <button type="submit" class="btn-prime">Ascend
+
+                </button>
+            </form>
+
+            <form id="signup-form" class="hidden" onsubmit="handleRequest(event, 'signup')">
+                <input type="text" id="s-user" placeholder="Register User ID" required>
+                <input type="password" id="s-pass" class="pass-field" placeholder="Define Access Key" required>
+                <button type="submit" class="btn-prime" style="background: var(--accent); color: white;">Initialize Node</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Interactive Scanner Logic
+        const passInputs = document.querySelectorAll('.pass-field');
+        passInputs.forEach(input => {
+            input.addEventListener('focus', () => document.body.classList.add('is-privacy-mode'));
+            input.addEventListener('blur', () => document.body.classList.remove('is-privacy-mode'));
+        });
+
+        function toggle(mode) {
+            document.getElementById('login-form').classList.toggle('hidden', mode === 'signup');
+            document.getElementById('signup-form').classList.toggle('hidden', mode === 'login');
+            document.getElementById('t-login').classList.toggle('active', mode === 'login');
+            document.getElementById('t-signup').classList.toggle('active', mode === 'signup');
+        }
+
+        async function handleRequest(e, type) {
+            e.preventDefault();
+            const card = document.getElementById('main-card');
+            const msg = document.getElementById('status-msg');
+            const user = document.getElementById(type === 'login' ? 'l-user' : 's-user').value;
+            const pass = document.getElementById(type === 'login' ? 'l-pass' : 's-pass').value;
+
+            msg.innerText = "Synchronizing...";
+            
+            try {
+                const response = await fetch(`http://localhost:8080/api/${type}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+                const result = await response.text();
+                
+                msg.innerText = result;
+                if (result.includes("successful") || result.includes("Granted")) {
+                    msg.style.color = "#10b981";
+                    msg.innerText = "ACCESS GRANTED";
+                } else {
+                    msg.style.color = "#ff4757";
+                    msg.innerText = "AUTHENTICATION FAILURE";
+                    card.classList.add('error-shake');
+                    setTimeout(() => card.classList.remove('error-shake'), 400);
+                }
+            } catch (err) {
+                msg.innerText = "NETWORK TIMEOUT: JAVA OFFLINE";
+                msg.style.color = "#ff4757";
+            }
+        }
+    </script>
+</body>
+</html>
